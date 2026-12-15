@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const Finding = require('../models/Finding');
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // GET /api/findings?severity=&status=&search=&page=1&limit=50&sort=severity
 router.get('/', async (req, res, next) => {
   try {
@@ -11,11 +15,11 @@ router.get('/', async (req, res, next) => {
     if (req.query.projectId) filter.projectId = req.query.projectId;
     if (req.query.scanId) filter.scanId = req.query.scanId;
     if (req.query.search) {
-      const q = req.query.search;
+      const safePattern = new RegExp(escapeRegex(req.query.search), 'i');
       filter.$or = [
-        { title: new RegExp(q, 'i') },
-        { filePath: new RegExp(q, 'i') },
-        { cwe: new RegExp(q, 'i') }
+        { title: safePattern },
+        { filePath: safePattern },
+        { cwe: safePattern }
       ];
     }
 
@@ -139,5 +143,7 @@ router.post('/:id/candidates/:idx/verify', async (req, res, next) => {
     next(err);
   }
 });
+
+router.escapeRegex = escapeRegex;
 
 module.exports = router;

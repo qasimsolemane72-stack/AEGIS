@@ -42,7 +42,7 @@ export default function Login() {
           </div>
 
           <div className="hero__copy">
-            <div className="login-kicker">Air-Gapped AI</div>
+            <div className="login-kicker">AEGIS · Air-Gapped AI</div>
             <h1>Code Verifier</h1>
             <p>Static analysis, findings, and compliance — fully offline.</p>
           </div>

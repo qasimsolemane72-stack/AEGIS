@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/jwt');
 
 function authRequired(req, res, next) {
   const header = req.headers.authorization;
@@ -7,7 +8,7 @@ function authRequired(req, res, next) {
   }
   const token = header.slice(7);
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret');
+    const payload = jwt.verify(token, getJwtSecret());
     req.user = payload;
     next();
   } catch {
@@ -20,7 +21,7 @@ function authOptional(req, res, next) {
   const header = req.headers.authorization;
   if (header && header.startsWith('Bearer ')) {
     try {
-      req.user = jwt.verify(header.slice(7), process.env.JWT_SECRET || 'dev-secret');
+      req.user = jwt.verify(header.slice(7), getJwtSecret());
     } catch { /* ignore */ }
   }
   next();

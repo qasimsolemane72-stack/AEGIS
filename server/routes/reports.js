@@ -24,7 +24,7 @@ router.post('/generate', async (req, res) => {
         template: template || 'general',
         format: format || 'json',
         airGapped: true,
-        tool: 'Air-Gapped AI Code Verifier v1.1'
+        tool: 'AEGIS — Air-Gapped AI Code Verifier'
       },
       project: {
         name: project.name,
@@ -76,5 +76,7 @@ function getMandateMappings(template) {
   };
   return maps[template] || maps.general;
 }
+
+router.getMandateMappings = getMandateMappings;
 
 module.exports = router;
