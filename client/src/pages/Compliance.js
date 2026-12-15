@@ -92,7 +92,7 @@ export default function Compliance() {
         </style>
       </head>
       <body>
-        <h1>Air-Gapped AI Code Verifier — Compliance Report</h1>
+        <h1>AEGIS — Compliance Report</h1>
         <div class="meta">
           Generated: ${report.meta?.generatedAt || new Date().toISOString()} · 
           Template: <span class="badge">${report.meta?.template || template}</span> · 
@@ -126,7 +126,7 @@ export default function Compliance() {
 
         <div class="footer">
           This report was generated in air-gapped mode. All analysis remained on-premises.<br/>
-          Tool: Air-Gapped AI Code Verifier v1.1
+          Tool: AEGIS — Air-Gapped AI Code Verifier
         </div>
       </body>
       </html>

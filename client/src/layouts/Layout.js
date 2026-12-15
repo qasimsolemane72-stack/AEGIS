@@ -39,8 +39,8 @@ export default function Layout() {
         <div className="sidebar-brand">
           <Shield size={22} strokeWidth={2} />
           <div>
-            <div className="brand-title">Code Verifier</div>
-            <div className="brand-sub">Air-Gapped AI</div>
+            <div className="brand-title">AEGIS</div>
+            <div className="brand-sub">Air-Gapped AI Verifier</div>
           </div>
           <button className="sidebar-close" onClick={closeMobile} aria-label="Close menu">
             <X size={16} />
@@ -85,7 +85,7 @@ export default function Layout() {
           <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu">
             <Menu size={20} />
           </button>
-          <strong>Code Verifier</strong>
+          <strong>AEGIS</strong>
         </div>
         <Outlet />
       </main>

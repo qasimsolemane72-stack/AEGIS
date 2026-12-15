@@ -1,3 +1,4 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
 const Project = require('./models/Project');
 const Scan = require('./models/Scan');

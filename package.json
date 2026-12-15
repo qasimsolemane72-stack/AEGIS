@@ -1,14 +1,18 @@
 {
-  "name": "air-gapped-ai-code-verifier",
+  "name": "aegis-air-gapped-ai-code-verifier",
   "version": "1.2.0",
   "private": true,
-  "description": "Full-stack MERN application for offline, air-gapped AI-powered code verification and Z3 formal verification simulation.",
+  "description": "AEGIS — Full-stack MERN platform for offline, air-gapped AI-powered static analysis, Z3 formal verification simulation, C-to-Rust transpilation, and WCET compliance reporting.",
   "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
     "start": "npm run start:server",
     "start:server": "cd server && npm start",
     "dev:server": "cd server && npm run dev",
     "start:client": "cd client && npm start",
+    "build": "npm run build:client",
     "build:client": "cd client && npm run build",
-    "seed": "cd server && npm run seed"
-  }
+    "seed": "cd server && npm run seed",
+    "test": "cd server && npm test"
+  },
+  "license": "MIT"
 }

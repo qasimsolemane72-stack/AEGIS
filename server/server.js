@@ -56,12 +56,16 @@ app.use(morgan(isProd ? 'combined' : 'dev'));
 
 // MongoDB
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/air_gapped_verifier';
-mongoose.connect(MONGO_URI)
-  .then(() => console.log('✅ MongoDB connected (air-gapped mode)'))
-  .catch(err => {
+
+async function connectDB(uri = MONGO_URI) {
+  try {
+    await mongoose.connect(uri);
+    console.log('✅ MongoDB connected (air-gapped mode)');
+  } catch (err) {
     console.error('❌ MongoDB connection error:', err.message);
     console.error('   Start mongod and retry. Server will reject data operations.');
-  });
+  }
+}
 
 // Public routes
 app.use('/api/auth', require('./routes/auth'));
@@ -77,7 +81,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.get('/', (req, res) => {
-  res.json({ message: 'Air-Gapped AI Code Verifier API', version: '1.2.0' });
+  res.json({ message: 'AEGIS Air-Gapped AI Code Verifier API', version: '1.2.0' });
 });
 
 // Protected API routes (require valid JWT)
@@ -98,7 +102,12 @@ app.use((req, res) => {
 // Central error handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`🔒 Air-gapped mode · Auth enabled · CORS: ${allowedOrigin}`);
-});
+if (require.main === module) {
+  connectDB();
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`🔒 Air-gapped mode · Auth enabled · CORS: ${allowedOrigin}`);
+  });
+}
+
+module.exports = { app, connectDB };

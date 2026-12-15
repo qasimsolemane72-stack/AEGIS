@@ -8,7 +8,7 @@ router.get('/', async (req, res) => {
   try {
     const projects = await Project.find().sort({ updatedAt: -1 }).limit(5);
     const latestScans = await Scan.find().sort({ createdAt: -1 }).limit(5).populate('projectId', 'name');
-    const openFindings = await Finding.find({ status: 'open' }).sort({ severity: 1 }).limit(10);
+    const openFindings = await Finding.find({ status: 'open' }).sort({ severityRank: 1, confidence: -1 }).limit(10);
 
     const severityCounts = await Finding.aggregate([
       { $match: { status: 'open' } },

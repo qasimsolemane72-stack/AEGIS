@@ -2,12 +2,13 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { authRequired } = require('../middleware/auth');
+const { getJwtSecret } = require('../config/jwt');
 
 const router = express.Router();
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { username, password, role } = req.body;
+    const { username, password } = req.body;
     if (!username || !password || password.length < 6) {
       return res.status(400).json({ error: 'Username and password (min 6 chars) required' });
     }
@@ -18,7 +19,7 @@ router.post('/register', async (req, res, next) => {
     const user = await User.create({
       username: username.trim(),
       passwordHash,
-      role: role === 'admin' ? 'admin' : 'analyst'
+      role: 'analyst'
     });
 
     const token = signToken(user);
@@ -64,7 +65,7 @@ router.get('/me', authRequired, async (req, res, next) => {
 function signToken(user) {
   return jwt.sign(
     { id: user._id, username: user.username, role: user.role },
-    process.env.JWT_SECRET || 'dev-secret',
+    getJwtSecret(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
   );
 }
