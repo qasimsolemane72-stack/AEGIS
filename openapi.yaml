@@ -1,0 +1,195 @@
+openapi: 3.0.3
+info:
+  title: AEGIS — Air-Gapped Formal Verification & C-to-Rust API
+  version: 2.1.0
+  description: >-
+    Offline-first REST and SSE API for sandboxed Clang AST static analysis,
+    AST-synthesized Z3 SMT verification, C-to-Rust modernization with line-mapped
+    repairs, differential testing, and static heuristic cycle estimation.
+servers:
+  - url: /api
+    description: Local / Air-Gapped API
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Database-aware readiness probe
+      responses:
+        "200":
+          description: MongoDB connected
+        "503":
+          description: MongoDB disconnected (degraded)
+  /auth/register:
+    post:
+      summary: Self-register least-privilege viewer account (gated by ALLOW_SELF_REGISTER)
+      responses:
+        "201":
+          description: Viewer account created
+        "403":
+          description: Self-registration disabled
+  /auth/login:
+    post:
+      summary: Authenticate and issue access JWT
+      responses:
+        "200":
+          description: JWT issued
+        "401":
+          description: Invalid credentials
+  /dashboard:
+    get:
+      summary: Live risk metrics, dynamic FP rate, cycle compliance, and scan trends
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Aggregated dashboard payload
+  /projects:
+    get:
+      summary: List imported C/C++ projects
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Array of projects
+    post:
+      summary: Import C/C++ project with source file contents (analyst+)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Project created
+  /projects/{id}:
+    delete:
+      summary: Cascade-delete project and linked scans, findings, transpilations, and cycle runs (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project deleted
+  /scans:
+    post:
+      summary: Enqueue async AST + Z3 verification scan on worker_threads pool (analyst+)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Scan started
+  /scans/{id}/stream:
+    get:
+      summary: Server-Sent Events stream for real-time scan pipeline progress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: text/event-stream updates
+  /findings/{id}/reverify:
+    post:
+      summary: Re-run AST-synthesized Z3 SMT solver in worker_threads (analyst+)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated finding with Z3 witness
+  /findings/{id}/candidates/{idx}/verify:
+    post:
+      summary: Verify candidate fix in Z3 (unsat passes) (analyst+)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: idx
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Candidate verification result
+  /transpilation:
+    post:
+      summary: Transpile C/C++ to safe Rust with structured repairs[] and FFI shim (analyst+)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Transpilation job started
+  /transpilation/{id}/differential-test:
+    post:
+      summary: Run differential behavioral boundary vectors comparing C and safe Rust (analyst+)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Differential test result
+  /wcet:
+    post:
+      summary: Compute source-level Static Heuristic Cycle Estimate (analyst+)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Cycle estimate persisted
+  /reports/generate:
+    post:
+      summary: Generate domain-mapped compliance audit payload
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Compliance report JSON
+  /settings:
+    get:
+      summary: Read verification settings and local engine capabilities
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Settings + capabilities
+    put:
+      summary: Update Z3 strictness and retry thresholds (admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Updated settings
+  /audit:
+    get:
+      summary: Inspect immutable compliance audit log (analyst+)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Audit log entries
