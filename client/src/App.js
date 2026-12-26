@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './layouts/Layout';
 import Login from './pages/Login';
@@ -11,10 +11,14 @@ import WCETAnalyzer from './pages/WCETAnalyzer';
 import ScanHistory from './pages/ScanHistory';
 import Settings from './pages/Settings';
 import Compliance from './pages/Compliance';
+import { enableStaticDemoSession, isStaticDemoMode } from './services/api';
 
 function RequireAuth({ children }) {
+  if (process.env.REACT_APP_STATIC_DEMO === 'true' && !localStorage.getItem('token')) {
+    enableStaticDemoSession();
+  }
   const token = localStorage.getItem('token');
-  if (!token) return <Navigate to="/login" replace />;
+  if (!token && !isStaticDemoMode()) return <Navigate to="/login" replace />;
   return children;
 }
 

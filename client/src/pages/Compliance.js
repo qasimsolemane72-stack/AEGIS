@@ -126,7 +126,7 @@ export default function Compliance() {
 
         <div class="footer">
           This report was generated in air-gapped mode. All analysis remained on-premises.<br/>
-          Tool: AEGIS — Air-Gapped AI Code Verifier
+          Tool: AEGIS — Air-Gapped Formal Verification & C-to-Rust Modernization Platform
         </div>
       </body>
       </html>
