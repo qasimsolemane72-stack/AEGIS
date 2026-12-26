@@ -22,13 +22,27 @@ const FindingSchema = new mongoose.Schema({
   },
   codeSnippet: String,
   z3Witness: String,
+  z3Status: { type: String, enum: ['sat', 'unsat', 'unknown'], default: 'unknown' },
+  astContext: { type: mongoose.Schema.Types.Mixed, default: {} },
+  analysisEngine: { type: String, default: 'clang-ast+z3' },
   plainExplanation: String,
   fixSuggestion: String,
   suggestedFixCode: String,
-  // Multi-sample repair support
+  repairs: [{
+    cwe: String,
+    category: String,
+    title: String,
+    beforeConstruct: String,
+    afterConstruct: String,
+    beforeLines: [Number],
+    afterLines: [Number],
+    explanation: String,
+    verifiedBy: String
+  }],
   candidateFixes: [{
     code: String,
     explanation: String,
+    z3Output: String,
     status: { type: String, enum: ['pending', 'passed', 'failed'], default: 'pending' }
   }],
   reverifyAttempts: { type: Number, default: 0 }

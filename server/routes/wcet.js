@@ -1,40 +1,51 @@
 const express = require('express');
-const router = express.Router();
+const { z } = require('zod');
 const WCET = require('../models/WCET');
+const Project = require('../models/Project');
+const { requireRole } = require('../middleware/rbac');
+const { validateBody } = require('../middleware/validate');
+const { estimateProjectWCET } = require('../services/wcetEstimator');
+const { recordAudit } = require('../services/auditLogger');
 
-router.get('/', async (req, res) => {
+const router = express.Router();
+
+const runWcetSchema = z.object({
+  projectId: z.string().regex(/^[a-fA-F0-9]{24}$/, 'Invalid projectId'),
+  architecture: z.enum(['x86_64', 'armv8', 'armv7', 'riscv64', 'powerpc']).default('x86_64')
+});
+
+router.get('/', async (req, res, next) => {
   try {
     const filter = {};
     if (req.query.projectId) filter.projectId = req.query.projectId;
     const results = await WCET.find(filter).sort({ createdAt: -1 });
     res.json(results);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    next(err);
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireRole('admin', 'analyst'), validateBody(runWcetSchema), async (req, res, next) => {
   try {
     const { projectId, architecture } = req.body;
-    const functions = [
-      { functionName: 'init_system', filePath: 'src/init.c', wcetCycles: 1200, deadlineCycles: 2000, status: 'pass', margin: 800 },
-      { functionName: 'process_packet', filePath: 'src/net.c', wcetCycles: 4500, deadlineCycles: 5000, status: 'pass', margin: 500 },
-      { functionName: 'crypto_verify', filePath: 'src/crypto.c', wcetCycles: 8900, deadlineCycles: 8000, status: 'fail', margin: -900 },
-      { functionName: 'log_event', filePath: 'src/log.c', wcetCycles: 320, deadlineCycles: 1000, status: 'pass', margin: 680 },
-      { functionName: 'sensor_read', filePath: 'src/hal.c', wcetCycles: 2100, deadlineCycles: 2500, status: 'pass', margin: 400 }
-    ];
-    const overallStatus = functions.some(f => f.status === 'fail') ? 'fail' : 'pass';
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ error: 'Project not found' });
 
-    const wcet = new WCET({
+    const estimated = estimateProjectWCET(project, architecture);
+    const wcet = await WCET.create({
       projectId,
-      architecture: architecture || 'x86_64',
-      functions,
-      overallStatus
+      ...estimated
     });
-    await wcet.save();
+
+    await recordAudit(req, 'wcet.run', 'wcet', wcet._id, {
+      projectId,
+      architecture,
+      overallStatus: wcet.overallStatus
+    });
+
     res.status(201).json(wcet);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    next(err);
   }
 });
 
