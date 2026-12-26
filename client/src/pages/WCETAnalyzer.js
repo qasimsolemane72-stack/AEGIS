@@ -45,8 +45,8 @@ export default function WCETAnalyzer() {
     <div className="wcet-page">
       <div className="page-header">
         <div>
-          <h1>WCET Analyzer</h1>
-          <p>Worst-Case Execution Time vs deadline thresholds</p>
+          <h1>Static Heuristic Cycle Estimator</h1>
+          <p>Source-level control-flow & loop cycle heuristic across target architectures (not a binary/hardware WCET analyzer)</p>
         </div>
       </div>
 
@@ -68,8 +68,13 @@ export default function WCETAnalyzer() {
           </select>
         </div>
         <button className="btn btn-primary" onClick={handleRun} disabled={loading}>
-          <Play size={14} /> {loading ? 'Analyzing...' : 'Run WCET Analysis'}
+          <Play size={14} /> {loading ? 'Analyzing...' : 'Estimate Cycles'}
         </button>
+      </div>
+
+      <div className="card" style={{ marginBottom: 12, padding: '10px 14px', fontSize: 12, color: 'var(--text-secondary)' }}>
+        <strong>Model Scope:</strong> Computes a deterministic source-level heuristic from AST/control-flow loop, branch, and call counts.
+        True Worst-Case Execution Time depends on compiled machine instructions, cache misses, branch prediction, and memory bus contention.
       </div>
 
       {current && (

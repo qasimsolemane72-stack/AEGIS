@@ -11,7 +11,7 @@ const navItems = [
   { to: '/projects', icon: FolderTree, label: 'Project Explorer' },
   { to: '/findings', icon: Bug, label: 'Findings' },
   { to: '/transpilation', icon: ArrowLeftRight, label: 'Transpilation' },
-  { to: '/wcet', icon: Timer, label: 'WCET Analyzer' },
+  { to: '/wcet', icon: Timer, label: 'Cycle Estimator' },
   { to: '/history', icon: History, label: 'Scan History' },
   { to: '/compliance', icon: FileCheck, label: 'Compliance' },
   { to: '/settings', icon: Settings, label: 'Settings' },
@@ -27,6 +27,7 @@ export default function Layout() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('aegis_demo_mode');
     navigate('/login');
   };
 
@@ -40,7 +41,7 @@ export default function Layout() {
           <Shield size={22} strokeWidth={2} />
           <div>
             <div className="brand-title">AEGIS</div>
-            <div className="brand-sub">Air-Gapped AI Verifier</div>
+            <div className="brand-sub">Formal Verification · C→Rust</div>
           </div>
           <button className="sidebar-close" onClick={closeMobile} aria-label="Close menu">
             <X size={16} />
@@ -67,11 +68,13 @@ export default function Layout() {
         <div className="sidebar-footer">
           <div className="trust-badge">
             <span className="trust-dot" />
-            Offline · No Telemetry
+            Offline · Zero Telemetry
           </div>
           {user.username && (
             <div className="user-row">
-              <span className="user-name">{user.username}</span>
+              <span className="user-name">
+                {user.username} <span className="badge badge-info" style={{ marginLeft: 4 }}>{user.role || 'analyst'}</span>
+              </span>
               <button className="logout-btn" onClick={handleLogout} title="Sign out">
                 <LogOut size={14} />
               </button>
