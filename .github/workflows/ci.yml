@@ -8,7 +8,7 @@ on:
 
 jobs:
   server-tests:
-    name: Server Unit & API Tests
+    name: Server Unit, Z3 & DB Integration Tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,8 +23,8 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  client-build:
-    name: Client Production Build
+  client-tests-and-build:
+    name: Client Tests & Production Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,4 +37,5 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - run: CI=true npm test -- --watchAll=false
       - run: CI=true npm run build
