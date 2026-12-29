@@ -41,8 +41,12 @@ function requestJson(server, method, path, { headers = {}, body } = {}) {
 }
 
 test('Full end-to-end authenticated DB lifecycle (RBAC, AST+Z3 scan, candidates, Rust repairs, WCET, cascade delete)', async (t) => {
-  const mongod = await MongoMemoryServer.create();
-  await mongoose.connect(mongod.getUri());
+  const externalUri = process.env.AEGIS_TEST_MONGO_URI;
+  const mongod = externalUri ? null : await MongoMemoryServer.create();
+  await mongoose.connect(externalUri || mongod.getUri());
+  if (externalUri) {
+    await mongoose.connection.dropDatabase();
+  }
 
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
@@ -50,8 +54,11 @@ test('Full end-to-end authenticated DB lifecycle (RBAC, AST+Z3 scan, candidates,
 
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
+    if (externalUri && mongoose.connection.readyState === 1) {
+      await mongoose.connection.dropDatabase();
+    }
     await mongoose.disconnect();
-    await mongod.stop();
+    if (mongod) await mongod.stop();
   });
 
   // Health reports 200 when connected

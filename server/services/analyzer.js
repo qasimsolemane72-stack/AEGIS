@@ -114,8 +114,10 @@ async function parseClangAst(sourceCode, language = 'c') {
         }
       }
     );
-    child.stdin.write(sanitized.sanitized);
-    child.stdin.end();
+    child.stdin?.on('error', () => {});
+    child.on('error', () => {});
+    child.stdin?.write(sanitized.sanitized);
+    child.stdin?.end();
   });
 }
 
