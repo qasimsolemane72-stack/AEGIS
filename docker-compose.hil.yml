@@ -1,0 +1,10 @@
+# Optional Hardware-in-the-Loop (HIL) Docker Compose override.
+# Keep default docker-compose.yml untouched; invoke with:
+#   docker compose -f docker-compose.yml -f docker-compose.hil.yml up --build
+services:
+  aegis:
+    environment:
+      AEGIS_HIL_ENABLED: "true"
+      AEGIS_HIL_SERIAL_PORT: ${AEGIS_HIL_SERIAL_PORT:-/dev/ttyACM0}
+    devices:
+      - "${AEGIS_HIL_SERIAL_PORT:-/dev/ttyACM0}:/dev/ttyACM0"
