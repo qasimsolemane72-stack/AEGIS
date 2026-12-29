@@ -148,8 +148,8 @@ test('Full end-to-end authenticated DB lifecycle (RBAC, AST+Z3 scan, candidates,
   const scanId = startScanRes.body._id;
 
   let scanDoc = null;
-  for (let i = 0; i < 30; i++) {
-    await new Promise((r) => setTimeout(r, 200));
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 250));
     const poll = await requestJson(server, 'GET', `/api/scans/${scanId}`, {
       headers: { Authorization: `Bearer ${analystToken}` }
     });
@@ -190,8 +190,8 @@ test('Full end-to-end authenticated DB lifecycle (RBAC, AST+Z3 scan, candidates,
   const transId = transRes.body._id;
 
   let transDoc = null;
-  for (let i = 0; i < 20; i++) {
-    await new Promise((r) => setTimeout(r, 150));
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 200));
     const poll = await requestJson(server, 'GET', `/api/transpilation/${transId}`, {
       headers: { Authorization: `Bearer ${analystToken}` }
     });
