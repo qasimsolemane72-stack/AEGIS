@@ -12,6 +12,16 @@ permissions:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
 
@@ -20,6 +30,8 @@ jobs:
           node-version: "20"
 
       - name: Run server & client tests
+        env:
+          AEGIS_TEST_MONGO_URI: mongodb://127.0.0.1:27017/aegis_release_test
         run: |
           cd server && npm ci && npm test
           cd ../client && npm ci && CI=true npm test -- --watchAll=false
