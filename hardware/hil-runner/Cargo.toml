@@ -1,0 +1,17 @@
+[package]
+name = "aegis-hil-runner"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Bare-metal ESP32-C3 (RISC-V) Hardware-in-the-Loop harness and ATECC608B attestation runner for AEGIS"
+
+[dependencies]
+esp-hal = { version = "0.23", features = ["esp32c3"] }
+esp-backtrace = { version = "0.15", features = ["esp32c3", "panic-handler", "println"] }
+esp-println = { version = "0.13", features = ["esp32c3", "log"] }
+sha2 = { version = "0.10", default-features = false }
+heapless = "0.8"
+
+[profile.release]
+opt-level = "s"
+lto = true

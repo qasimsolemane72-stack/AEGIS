@@ -69,7 +69,7 @@ Reproducible via `npm run benchmark` ([runBenchmark.js](server/benchmarks/runBen
 | **Safe-Rust & Differential Pass** | **100.0%** (`14/14` transpiled & differential vectors passed) | `transpiler.js` + `differentialTester.js` (`56.31 ms` median / `107.82 ms` p95 per case) |
 | **Z3 SMT Solve Latency** | **21.25 ms** median / **26.26 ms** p95 | 20 warm AST-synthesized `CWE-119` runs in `z3-solver` WASM |
 | **20-Scan Concurrency (`/api/health`)** | **1.81 ms** p50 · **58.99 ms** p95 · **0%** health errors | 20 concurrent `POST /api/scans` dispatched while polling `/api/health` (`96` samples) |
-| **Automated Test Suite** | **21 passing** (`14` server/Z3/sandbox/DB E2E + `7` React UI) | `node --test` + `mongodb-memory-server` + React Testing Library |
+| **Automated Test Suite** | **26 passing** (`19` server/Z3/sandbox/HIL/DB E2E + `7` React UI) | `node --test` + `mongodb-memory-server` + React Testing Library |
 
 ---
 
@@ -101,6 +101,20 @@ docker compose up --build
 ```
 
 Open [http://localhost:5000](http://localhost:5000) (API docs at `http://localhost:5000/api/docs`).
+
+## Hardware-in-the-Loop (Optional)
+
+**Zero physical hardware is required for software mode, CI, or recruiter evaluations.** By default `AEGIS_HIL_ENABLED=false` and `docker-compose.yml` never binds host USB ports, falling back cleanly to `software_simulated` with `hardwareAttestation: null`.
+
+When an **ESP32-C3 SuperMini** (`riscv32imc-unknown-none-elf`, `esp-hal` in [hardware/hil-runner/](hardware/hil-runner/)) and optional **Microchip ATECC608B** I2C Secure Element are attached:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.hil.yml up --build
+```
+
+- **Strict Pre-Flash Gate**: [hilWorker.js](server/workers/hilWorker.js) / [hardwareBridge.js](server/services/hardwareBridge.js) reject flashing unless Z3 returned `unsat`, the Rust core enforces `#![forbid(unsafe_code)]`, and all `sandbox.js` denylists pass.
+- **Watchdog & Concurrency**: Protected by a single-board mutex (`concurrency = 1`) and a 2-second Hardware Watchdog Timer (`HIL_WATCHDOG_TIMEOUT` over SSE).
+- **Pre-Certification Disclaimer**: Compliance exports emit `complianceStatus: "PRE_CERTIFICATION_ARTIFACT"` (*"Not a formally qualified certification tool"*) and separate static heuristic cycle counts from `OBSERVED_HIGH_WATER_MARK` silicon timings.
 
 ### Option B: Local Development
 

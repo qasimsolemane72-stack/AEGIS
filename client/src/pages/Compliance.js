@@ -92,12 +92,16 @@ export default function Compliance() {
         </style>
       </head>
       <body>
-        <h1>AEGIS — Compliance Report</h1>
+        <h1>AEGIS — Verification Artifact Report</h1>
         <div class="meta">
+          Status: <span class="badge">${report.complianceStatus || 'PRE_CERTIFICATION_ARTIFACT'}</span> · 
           Generated: ${report.meta?.generatedAt || new Date().toISOString()} · 
           Template: <span class="badge">${report.meta?.template || template}</span> · 
-          Air-Gapped: Yes · No external telemetry
+          Air-Gapped: Yes
         </div>
+        <p style="background:#f8fafc;border-left:3px solid #0f172a;padding:10px 12px;font-size:12px;">
+          ${report.certificationDisclaimer || 'Pre-Certification Verification Artifact — Aligned with DO-178C / IEC 62304 / PCI-DSS workflows. Not a formally qualified certification tool.'}
+        </p>
 
         <h2>Project</h2>
         <p><strong>${report.project?.name || '—'}</strong><br/>
@@ -206,6 +210,12 @@ export default function Compliance() {
           </div>
 
           <div className="report-body">
+            <div className="report-section" style={{ background: 'var(--bg-tertiary)', padding: '10px 12px', borderRadius: 6, marginBottom: 12 }}>
+              <span className="badge badge-info" style={{ marginRight: 8 }}>{report.complianceStatus || 'PRE_CERTIFICATION_ARTIFACT'}</span>
+              <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                {report.certificationDisclaimer || 'Pre-Certification Verification Artifact — Aligned with DO-178C / IEC 62304 / PCI-DSS workflows. Not a formally qualified certification tool.'}
+              </span>
+            </div>
             <div className="report-section">
               <h4>Project</h4>
               <p>{report.project?.name} (Risk: {report.project?.riskScore ?? '—'})</p>

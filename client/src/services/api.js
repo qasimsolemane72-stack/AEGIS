@@ -158,6 +158,12 @@ export const runDifferentialTest = (id) => {
 
 export const getWCET = (params) => (isStaticDemoMode() ? ok(demoState.wcet) : api.get('/wcet', { params }));
 export const runWCET = (data) => (isStaticDemoMode() ? ok({ ...demoState.wcet[0], architecture: data.architecture || 'armv8' }) : api.post('/wcet', data));
+export const getHilStatus = () => (isStaticDemoMode()
+  ? ok({ hilEnabled: false, detected: false, mode: 'software_simulated', target: 'esp32c3', reason: 'Demo mode (software_simulated)' })
+  : api.get('/wcet/hil/status'));
+export const runHilCheck = (data) => (isStaticDemoMode()
+  ? ok({ wcet: { ...demoState.wcet[0], mode: 'software_simulated', timingMethod: 'STATIC_HEURISTIC', hardwareAttestation: null }, fallbackReason: 'Demo mode (no physical USB board)' })
+  : api.post('/wcet/hil', data));
 
 export const getSettings = () => (isStaticDemoMode() ? ok(demoState.settings) : api.get('/settings'));
 export const updateSettings = (data) => api.put('/settings', data);
@@ -166,7 +172,17 @@ export const generateReport = (data) => {
   if (!isStaticDemoMode()) return api.post('/reports/generate', data);
   return ok({
     meta: { generatedAt: new Date().toISOString(), template: data.template, airGapped: true },
+    complianceStatus: 'PRE_CERTIFICATION_ARTIFACT',
+    certificationDisclaimer: 'Pre-Certification Verification Artifact — Aligned with DO-178C / IEC 62304 / PCI-DSS workflows. Not a formally qualified certification tool.',
     project: demoState.projects[0],
+    timingAndHardware: {
+      mode: 'software_simulated',
+      timingMethod: 'STATIC_HEURISTIC',
+      staticHeuristicCycles: 3320,
+      hilObservedMaxUs: null,
+      hilObservedJitterUs: null,
+      hardwareAttestation: null
+    },
     summary: { totalFindings: demoState.findings.length, critical: 1, high: 1, open: 2 },
     mandates: ['CISA BOD 22-01', 'NSA Memory Safety', 'DoD DevSecOps'],
     findings: demoState.findings

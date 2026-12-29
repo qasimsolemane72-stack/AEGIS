@@ -215,6 +215,12 @@ export const demoState = {
       _id: 'demo-wcet-1',
       projectId: 'demo-proj-1',
       architecture: 'armv8',
+      mode: 'software_simulated',
+      timingMethod: 'STATIC_HEURISTIC',
+      staticHeuristicCycles: 3320,
+      hilObservedMaxUs: null,
+      hilObservedJitterUs: null,
+      hardwareAttestation: null,
       overallStatus: 'pass',
       functions: [
         { functionName: 'process_sensor_packet', filePath: 'src/control_loop.c', wcetCycles: 2940, deadlineCycles: 3600, status: 'pass', margin: 660 },

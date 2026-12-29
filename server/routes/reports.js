@@ -3,11 +3,15 @@ const { z } = require('zod');
 const Scan = require('../models/Scan');
 const Finding = require('../models/Finding');
 const Project = require('../models/Project');
+const WCET = require('../models/WCET');
 const { requireRole } = require('../middleware/rbac');
 const { validateBody } = require('../middleware/validate');
 const { recordAudit } = require('../services/auditLogger');
 
 const router = express.Router();
+
+const PRE_CERTIFICATION_NOTICE =
+  'Pre-Certification Verification Artifact — Aligned with DO-178C / IEC 62304 / PCI-DSS workflows. Not a formally qualified certification tool.';
 
 const reportSchema = z.object({
   projectId: z.string().regex(/^[a-fA-F0-9]{24}$/, 'Invalid projectId'),
@@ -32,9 +36,10 @@ router.post('/generate', requireRole('admin', 'analyst', 'viewer'), validateBody
     const project = await Project.findById(projectId);
     if (!project) return res.status(404).json({ error: 'Project not found' });
 
-    const [latestScan, findings] = await Promise.all([
+    const [latestScan, findings, latestWcet] = await Promise.all([
       Scan.findOne({ projectId }).sort({ createdAt: -1 }),
-      Finding.find({ projectId })
+      Finding.find({ projectId }),
+      WCET.findOne({ projectId }).sort({ createdAt: -1 })
     ]);
 
     const openFindings = findings.filter((f) => f.status === 'open' || f.status === 'accepted');
@@ -51,6 +56,8 @@ router.post('/generate', requireRole('admin', 'analyst', 'viewer'), validateBody
         airGapped: true,
         tool: 'AEGIS — Air-Gapped Formal Verification & C-to-Rust Modernization Platform'
       },
+      complianceStatus: 'PRE_CERTIFICATION_ARTIFACT',
+      certificationDisclaimer: PRE_CERTIFICATION_NOTICE,
       project: {
         name: project.name,
         riskScore: project.riskScore,
@@ -62,6 +69,14 @@ router.post('/generate', requireRole('admin', 'analyst', 'viewer'), validateBody
         completedAt: latestScan.completedAt,
         scope: latestScan.scope,
         summary: latestScan.summary
+      } : null,
+      timingAndHardware: latestWcet ? {
+        mode: latestWcet.mode,
+        timingMethod: latestWcet.timingMethod,
+        staticHeuristicCycles: latestWcet.staticHeuristicCycles,
+        hilObservedMaxUs: latestWcet.hilObservedMaxUs,
+        hilObservedJitterUs: latestWcet.hilObservedJitterUs,
+        hardwareAttestation: latestWcet.hardwareAttestation || null
       } : null,
       summary: {
         totalFindings: findings.length,
@@ -81,11 +96,17 @@ router.post('/generate', requireRole('admin', 'analyst', 'viewer'), validateBody
       mandates: getMandateMappings(template),
       compliance: {
         template,
+        complianceStatus: 'PRE_CERTIFICATION_ARTIFACT',
         mappings: getMandateMappings(template)
       }
     };
 
-    await recordAudit(req, 'report.generate', 'report', project._id, { template, format });
+    await recordAudit(req, 'report.generate', 'report', project._id, {
+      template,
+      format,
+      complianceStatus: report.complianceStatus,
+      hardwareAttestation: report.timingAndHardware?.hardwareAttestation || null
+    });
     res.json(report);
   } catch (err) {
     next(err);
