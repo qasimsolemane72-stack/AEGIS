@@ -28,6 +28,10 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Build static zero-login demo bundle
         env:
           REACT_APP_STATIC_DEMO: "true"
